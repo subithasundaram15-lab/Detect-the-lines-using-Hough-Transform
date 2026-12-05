@@ -45,11 +45,7 @@ import matplotlib.pyplot as plt
 ###  Step 2: Read the Image
 
 ```python
-# Read the image using OpenCV
-
-###
-# Your Code Here
-###
+image = cv2.imread('Qn_7_.jpg')
 ```
 
 ---
@@ -57,11 +53,7 @@ import matplotlib.pyplot as plt
 ###  Step 3: Convert to Grayscale
 
 ```python
-# Convert to grayscale.
-
-###
-# Your Code Here
-###
+gray_image = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 ```
 
 ---
@@ -70,10 +62,17 @@ import matplotlib.pyplot as plt
 
 ```python
 plt.figure(figsize=(10,5))
+plt.subplot(1, 2, 1)
+plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
+plt.title("Original Image")
+plt.axis("off")
 
-###
-# Your Code Here
-###
+plt.subplot(1, 2, 2)
+plt.imshow(gray_image, cmap="gray")
+plt.title("Grayscale Image")
+plt.axis("off")
+
+plt.show()
 ```
 
 ---
@@ -81,12 +80,17 @@ plt.figure(figsize=(10,5))
 ###  Step 5: Thresholding
 
 ```python
-# Apply thresholding
+threshold = cv2.threshold(
+    gray_image,
+    127,
+    255,
+    cv2.THRESH_BINARY
+)[1]
 
-threshold = 
-###
-# Your Code Here
-###
+plt.imshow(threshold, cmap="gray")
+plt.title("Thresholded Image")
+plt.axis("off")
+plt.show()
 ```
 
 ---
@@ -95,7 +99,19 @@ threshold =
 
 ```python
 # ROI masking already provided
-# (Do not modify)
+height, width = threshold.shape
+
+# Define a broad polygonal region of interest
+roi_vertices = np.array([[
+    (0, height),
+    (0, int(height * 0.45)),
+    (width, int(height * 0.45)),
+    (width, height)
+]], dtype=np.int32)
+
+roi_mask = np.zeros_like(threshold)
+cv2.fillPoly(roi_mask, roi_vertices, 255)
+roi_image = cv2.bitwise_and(threshold, roi_mask)
 ```
 
 ---
@@ -103,11 +119,16 @@ threshold =
 ### Step 7: Edge Detection (Canny)
 
 ```python
-# Perform Edge Detection
+edges = cv2.Canny(
+    gray_image,
+    50,
+    150
+)
 
-###
-# Your Code Here
-###
+plt.imshow(edges, cmap="gray")
+plt.title("Canny Edge Detection")
+plt.axis("off")
+plt.show()
 ```
 
 ---
@@ -115,11 +136,16 @@ threshold =
 ###  Step 8: Gaussian Blur
 
 ```python
-# Apply Gaussian Blur
+blurred = cv2.GaussianBlur(
+    edges,
+    (5, 5),
+    0
+)
 
-###
-# Your Code Here
-###
+plt.imshow(blurred, cmap="gray")
+plt.title("Smoothed Image")
+plt.axis("off")
+plt.show()
 ```
 
 ---
@@ -127,11 +153,14 @@ threshold =
 ###  Step 9: Hough Transform
 
 ```python
-# Detect lines using Hough Transform
-
-###
-# Your Code Here
-###
+lines = cv2.HoughLinesP(
+    blurred,
+    1,
+    np.pi / 180,
+    threshold=100,
+    minLineLength=50,
+    maxLineGap=10
+)
 ```
 
 ---
@@ -140,7 +169,27 @@ threshold =
 
 ```python
 # Already implemented
-# (Do not modify)
+# Step 5: Detect lines using HoughLinesP
+lines = cv2.HoughLinesP(
+    edges,
+    1,
+    np.pi / 180,
+    100,
+    minLineLength=50,
+    maxLineGap=10
+)
+# Step 6: Using a for loop, draw the lines on the original image using the detected coordinates
+# The lines variable contains the endpoints of the detected lines
+if lines is not None:
+    print(lines.shape)
+    print(lines[:5])
+    for line in lines:
+        x1, y1, x2, y2 = line
+        cv2.line(image, (x1, y1), (x2, y2), (0, 255, 0), 2)
+# Display the result of Hough Transform (Image with lines)
+plt.imshow(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))  # Image with lines drawn
+plt.title("Result of Hough Transform")
+plt.axis('off')
 ```
 
 ---
@@ -148,13 +197,42 @@ threshold =
 ##  Expected Output
 
 * Original image
+
+  <img width="1004" height="543" alt="image" src="https://github.com/user-attachments/assets/e53473cf-b16b-47b4-bb0f-2c5ac4acbea1" />
+
 * Grayscale image
+
+<img width="879" height="559" alt="image" src="https://github.com/user-attachments/assets/4a309d6e-ddda-4bf8-b314-1788a55dcc3c" />
+
 * Thresholded image
+* 
+<img width="764" height="768" alt="image" src="https://github.com/user-attachments/assets/839153f9-4061-4768-93ca-8b6fbe11f72e" />
+
 * ROI masked image
+
+<img width="496" height="764" alt="image" src="https://github.com/user-attachments/assets/dc5bf6fc-7e13-4a65-8299-b1cf4bd9ba27" />
+
 * Edge detected image
+
+<img width="770" height="405" alt="image" src="https://github.com/user-attachments/assets/07a9510f-e6a3-4080-9ff0-125b3c7b86ff" />
+
 * Smoothed image
+
+<img width="497" height="764" alt="image" src="https://github.com/user-attachments/assets/53e0110a-017a-45ab-bd39-65e2046a7e5a" />
+
+  
 * Detected lines
+
+(373, 4)
+[[146 732 146  57]
+ [148 769 148 100]
+ [152 774 152  58]
+ [158 771 158  59]
+ [ 94 575  98 330]]
+  
 * Final lane detection output
+
+<img width="972" height="431" alt="image" src="https://github.com/user-attachments/assets/d2d81679-cda6-4475-80cb-6cb90fe58747" />
 
 ---
 
@@ -175,5 +253,5 @@ Thus, the lane detection pipeline is successfully implemented by completing the 
 
 ##  Developed By
 
-* **Name:** ____________________________
-* **Register No:** ______________________
+* **Name:** SUBITHA S
+* **Register No:** 212225040432
